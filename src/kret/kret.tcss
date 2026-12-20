@@ -1,0 +1,143 @@
+/* kret — paleta: tło #0e1116, mięta #7cffb2, piasek #d9b48f, róż #ff8fab */
+* {
+    scrollbar-color: #2b3742;
+    scrollbar-color-hover: #3d4b58;
+    scrollbar-color-active: #7cffb2;
+    scrollbar-background: #0e1116;
+    scrollbar-background-hover: #0e1116;
+    scrollbar-background-active: #0e1116;
+    scrollbar-size-vertical: 1;
+}
+Screen {
+    background: #0e1116;
+    color: #e6edf3;
+}
+
+Footer {
+    background: #161b22;
+}
+Footer > .footer-key--key {
+    color: #0e1116;
+    background: #7cffb2;
+}
+
+#topbar {
+    height: 5;
+    padding: 1 2 0 2;
+    background: #11161d;
+    border-bottom: solid #1f2a33;
+}
+#logo { width: 10; }
+#brand { width: 1fr; padding-left: 1; }
+#search {
+    width: 36;
+    border: round #2b3742;
+    background: #0e1116;
+}
+#search:focus { border: round #7cffb2; }
+
+#main { height: 1fr; }
+
+DataTable {
+    background: #0e1116;
+    scrollbar-color: #2b3742;
+}
+DataTable > .datatable--header {
+    background: #11161d;
+    color: #d9b48f;
+    text-style: bold;
+}
+DataTable > .datatable--cursor {
+    background: #1d3b2c;
+    color: #ffffff;
+}
+DataTable > .datatable--even-row { background: #10151b; }
+
+#servers {
+    width: 2fr;
+    border: round #1f2a33;
+    margin: 1 0 0 1;
+}
+#servers:focus { border: round #7cffb2; }
+
+#details {
+    width: 1fr;
+    min-width: 36;
+    border: round #1f2a33;
+    margin: 1 1 0 1;
+    padding: 1 2;
+    background: #11161d;
+}
+
+/* ---------------- dialogs */
+ModalScreen {
+    align: center middle;
+    background: #0e1116 70%;
+}
+.dialog {
+    width: 64;
+    height: auto;
+    padding: 1 2;
+    border: round #7cffb2;
+    background: #11161d;
+}
+.dialog.form { width: 76; }
+.dialog-title { text-style: bold; color: #7cffb2; margin-bottom: 1; }
+.dialog-body { color: #c9d1d9; margin-bottom: 1; }
+.dialog-buttons { height: auto; align-horizontal: right; margin-top: 1; }
+.dialog-buttons Button { margin-left: 1; }
+.form-row { height: 3; }
+.form-label { width: 16; padding-top: 1; color: #d9b48f; }
+.form-row Input { width: 1fr; }
+.error { color: #ff5d73; height: auto; }
+Input { border: round #2b3742; background: #0e1116; }
+Input:focus { border: round #7cffb2; }
+
+/* ---------------- files */
+#files-head {
+    height: 2;
+    padding: 0 2;
+    content-align: left middle;
+    background: #11161d;
+    border-bottom: solid #1f2a33;
+}
+#panes { height: 1fr; }
+.pane {
+    width: 1fr;
+    margin: 1 0 0 1;
+    border: round #1f2a33;
+}
+#pane-remote { margin: 1 1 0 1; }
+.pane:focus-within { border: round #7cffb2; }
+.pane-title { padding: 0 1; height: 1; width: 1fr; background: #11161d; }
+.pane-table { height: 1fr; overflow-x: hidden; }
+
+#transfer {
+    height: 11;
+    margin: 0 1;
+    padding: 0 1;
+    border: round #1f2a33;
+    border-title-color: #d9b48f;
+}
+#transfer-row { height: 2; }
+#transfer-label { width: 1fr; padding-top: 1; }
+#transfer-spark { width: 30; height: 2; }
+#transfer-bar { margin: 0 0 0 0; }
+#transfer-log { height: 1fr; background: #0e1116; }
+
+ProgressBar Bar { width: 1fr; }
+ProgressBar Bar > .bar--bar { color: #7cffb2; background: #1f2a33; }
+ProgressBar Bar > .bar--complete { color: #7cffb2; }
+#transfer-bar Bar, #up-bar Bar, #down-bar Bar { width: 1fr; }
+ProgressBar { width: 1fr; }
+
+Sparkline > .sparkline--max-color { color: #7cffb2; }
+Sparkline > .sparkline--min-color { color: #1d3b2c; }
+
+/* ---------------- speed */
+#speed { padding: 1 3; }
+#speed-info { margin-bottom: 1; }
+.speed-h { margin-top: 1; color: #d9b48f; }
+.speed-val { height: 1; }
+#up-spark, #down-spark { height: 3; margin-top: 1; }
+#speed-summary { margin-top: 2; }

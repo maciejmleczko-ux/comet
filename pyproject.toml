@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kret"
+version = "0.1.0"
+description = "Terminalowy menedżer SSH/SFTP (TUI): serwery, shell, przesyłanie plików z prędkością na żywo i test przepustowości."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Maciej Mleczko" }]
+keywords = ["ssh", "sftp", "tui", "terminal", "server-manager", "textual"]
+dependencies = ["textual>=0.80", "paramiko>=3.4"]
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://github.com/maciejmleczko-ux/kret"
+
+[project.scripts]
+kret = "kret.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kret"]
