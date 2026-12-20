@@ -8,35 +8,35 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-SHOTS = os.environ.get("KRET_SHOTS")  # dir for SVG screenshots (optional)
+SHOTS = os.environ.get("KOMETA_SHOTS")  # dir for SVG screenshots (optional)
 
 
 def test_full_flow():
-    home = tempfile.mkdtemp(prefix="kret-home-")
-    os.environ["KRET_HOME"] = home
+    home = tempfile.mkdtemp(prefix="kometa-home-")
+    os.environ["KOMETA_HOME"] = home
     import fake_server
-    from kret.app import FilesScreen, KretApp, ServersScreen, SpeedScreen
-    from kret.config import Server, Store
+    from kometa.app import FilesScreen, KometaApp, ServersScreen, SpeedScreen
+    from kometa.config import Server, Store
 
     root, _ = fake_server.start(2299)
     (Path(root) / "logs").mkdir()
     (Path(root) / "logs" / "app.log").write_text("hello from server\n" * 1000)
     (Path(root) / "README.txt").write_text("remote file")
 
-    work = Path(tempfile.mkdtemp(prefix="kret-local-"))
+    work = Path(tempfile.mkdtemp(prefix="kometa-local-"))
     (work / "projekt").mkdir()
     (work / "backup.tar").write_bytes(os.urandom(12 * 1024 * 1024))
     (work / "notatki.md").write_text("# notatki\n")
     os.chdir(work)
 
     store = Store()
-    store.upsert(Server(name="demo-local", host="127.0.0.1", port=2299, user="kret", group="test",
+    store.upsert(Server(name="demo-local", host="127.0.0.1", port=2299, user="kometa", group="test",
                         note="lokalny serwer testowy"))
     store.upsert(Server(name="produkcja-web", host="10.255.255.1", port=22, user="deploy", group="klienci"))
     store.upsert(Server(name="nas-domowy", host="127.0.0.1", port=1, user="admin", group="prywatne"))
 
     async def run():
-        app = KretApp(store)
+        app = KometaApp(store)
         async with app.run_test(size=(140, 40)) as pilot:
             await pilot.pause(2.5)
             assert isinstance(app.screen, ServersScreen)
@@ -59,7 +59,7 @@ def test_full_flow():
                 if app.screen.__class__.__name__ == "PromptModal":
                     break
             assert app.screen.__class__.__name__ == "PromptModal"
-            await pilot.press(*"kret", "enter")
+            await pilot.press(*"kometa", "enter")
             for _ in range(50):
                 await pilot.pause(0.1)
                 if isinstance(app.screen, FilesScreen):
@@ -119,7 +119,7 @@ def test_full_flow():
                 await pilot.pause(0.1)
                 if app.screen.__class__.__name__ == "PromptModal":
                     break
-            await pilot.press(*"kret", "enter")
+            await pilot.press(*"kometa", "enter")
             for _ in range(50):
                 await pilot.pause(0.1)
                 if isinstance(app.screen, SpeedScreen):

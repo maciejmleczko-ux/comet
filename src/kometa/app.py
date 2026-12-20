@@ -1,4 +1,4 @@
-"""kret — terminalowy menedżer SSH/SFTP."""
+"""kometa — terminalowy menedżer SSH/SFTP."""
 from __future__ import annotations
 
 import shutil
@@ -45,9 +45,9 @@ from .conn import (
 )
 
 LOGO = (
-    "[#d9b48f] ▄▀▀▀▀▄ [/]\n"
-    "[#d9b48f]█ [#0e1116 on #7cffb2]●[/] [#0e1116 on #7cffb2]●[/] █[/]\n"
-    "[#d9b48f] ▀▄[#ff8fab]▼[/]▄▀ [/]"
+    "[#ff6b6b]  ━━━[/][#ffd166] ▄▄ [/]\n"
+    "[#ff8a7a] ━━━━[/][#ffd166]████[/]\n"
+    "[#ff6b6b]  ━━━[/][#ffd166] ▀▀ [/]"
 )
 
 
@@ -160,7 +160,7 @@ class ServerForm(ModalScreen[Server | None]):
 class Connector:
     """Mixin: connect with host-key confirmation and password fallback (runs in worker thread)."""
 
-    app: "KretApp"
+    app: "KometaApp"
 
     def ask(self, screen):
         """Show a modal from a worker thread and block until it's dismissed."""
@@ -227,8 +227,8 @@ class ServersScreen(Screen, Connector):
         with Horizontal(id="topbar"):
             yield Static(LOGO, id="logo")
             with Vertical(id="brand"):
-                yield Static(f"[b #7cffb2]kret[/] [dim]v{__version__}[/]")
-                yield Static("[dim]kopie tunele do Twoich serwerów · ssh · sftp · speed[/]")
+                yield Static(f"[b #ffd166]kometa[/] [dim]v{__version__}[/]")
+                yield Static("[dim]skacz między serwerami · ssh · sftp · speed[/]")
             yield Input(placeholder="/ szukaj serwera…", id="search")
         with Horizontal(id="main"):
             yield DataTable(id="servers", cursor_type="row", zebra_stripes=True)
@@ -255,8 +255,8 @@ class ServersScreen(Screen, Connector):
             return Text("◌", style="dim"), Text("…", style="dim")
         ms = self.pings[sid]
         if ms is None:
-            return Text("●", style="#ff5d73"), Text("offline", style="#ff5d73")
-        color = "#7cffb2" if ms < 80 else "#ffd166" if ms < 200 else "#ff9f43"
+            return Text("●", style="#ff6b6b"), Text("offline", style="#ff6b6b")
+        color = "#5ee6a0" if ms < 80 else "#ffb86b" if ms < 200 else "#ff6b6b"
         return Text("●", style=color), Text(f"{ms:.0f} ms", style=color)
 
     def refresh_table(self) -> None:
@@ -266,7 +266,7 @@ class ServersScreen(Screen, Connector):
         for s in self.visible():
             dot, ping = self.ping_cell(s.id)
             t.add_row(dot, Text(s.name, style="bold"), f"{s.host}:{s.port}", s.user or "—",
-                      Text(s.group or "—", style="#d9b48f"), ping, key=s.id)
+                      Text(s.group or "—", style="#ff8a7a"), ping, key=s.id)
         if cur:
             try:
                 t.move_cursor(row=t.get_row_index(cur.id))
@@ -292,13 +292,13 @@ class ServersScreen(Screen, Connector):
             return
         dot, ping = self.ping_cell(s.id)
         d.update(
-            f"[b #7cffb2]{s.name}[/]\n\n"
+            f"[b #ffd166]{s.name}[/]\n\n"
             f"[dim]host[/]    {s.host}\n[dim]port[/]    {s.port}\n[dim]user[/]    {s.user or '—'}\n"
             f"[dim]klucz[/]   {s.key or 'agent / domyślne'}\n[dim]grupa[/]   {s.group or '—'}\n"
             f"[dim]ping[/]    {ping.markup}\n\n"
             + (f"[italic]{s.note}[/]\n\n" if s.note else "")
             + f"[dim]$ {' '.join(s.ssh_args())}[/]\n\n"
-            "[#7cffb2]⏎[/] shell   [#7cffb2]f[/] pliki   [#7cffb2]s[/] test prędkości"
+            "[#ffd166]⏎[/] shell   [#ffd166]f[/] pliki   [#ffd166]s[/] test prędkości"
         )
 
     @on(DataTable.RowHighlighted)
@@ -376,7 +376,7 @@ class ServersScreen(Screen, Connector):
             return
         if shutil.which("ssh"):
             with self.app.suspend():
-                print(f"\033[38;2;124;255;178m⛏  kret → {s.target}:{s.port}\033[0m\n")
+                print(f"\033[38;2;255;209;102m✦  kometa → {s.target}:{s.port}\033[0m\n")
                 subprocess.call(s.ssh_args())
             return
         self._fallback_shell(s)
@@ -455,10 +455,10 @@ class Pane(Vertical):
         self.query_one(".pane-title", Label).update(f"[b]{self.title_text}[/]  [dim]{path}[/]")
         t = self.table
         t.clear()
-        t.add_row(" ", Text("..", style="bold #7cffb2"), "", "", key="..")
+        t.add_row(" ", Text("..", style="bold #ffd166"), "", "", key="..")
         for e in entries:
             mark = Text("✚", style="bold #ffd166") if e.name in self.marked else " "
-            name = Text(e.name + ("/" if e.is_dir else ""), style="bold #7cffb2" if e.is_dir else "")
+            name = Text(e.name + ("/" if e.is_dir else ""), style="bold #ffd166" if e.is_dir else "")
             if e.is_link:
                 name.append(" ↪", style="dim")
             size = "" if e.is_dir else human_bytes(e.size)
@@ -500,7 +500,7 @@ class FilesScreen(Screen, Connector):
 
     def compose(self) -> ComposeResult:
         s = self.sess.server
-        yield Static(f"[b #7cffb2]⛏ kret[/]  [dim]pliki ·[/] {s.target}:{s.port}", id="files-head")
+        yield Static(f"[b #ffd166]✦ kometa[/]  [dim]pliki ·[/] {s.target}:{s.port}", id="files-head")
         with Horizontal(id="panes"):
             yield Pane("local", "◧ Lokalnie")
             yield Pane("remote", f"◨ {s.name}")
@@ -648,9 +648,9 @@ class FilesScreen(Screen, Connector):
                     shutil.rmtree(path) if e.is_dir else Path(path).unlink()
                 else:
                     self.sess.remove(path)
-                self.app.call_from_thread(self.log_line, f"[#ff5d73]✖[/] usunięto {e.name}")
+                self.app.call_from_thread(self.log_line, f"[#ff6b6b]✖[/] usunięto {e.name}")
             except OSError as ex:
-                self.app.call_from_thread(self.log_line, f"[#ff5d73]błąd[/] {e.name}: {ex}")
+                self.app.call_from_thread(self.log_line, f"[#ff6b6b]błąd[/] {e.name}: {ex}")
         p.marked.clear()
         self.app.call_from_thread(self.reload, p)
 
@@ -678,7 +678,7 @@ class FilesScreen(Screen, Connector):
         self.query_one("#transfer-spark", Sparkline).data = [0, *m.history]
         self.query_one("#transfer-label", Label).update(
             f"{direction} [b]{current}[/]   "
-            f"[b #7cffb2]{human_rate(m.rate or m.average)}[/]  "
+            f"[b #ffd166]{human_rate(m.rate or m.average)}[/]  "
             f"[dim]{human_bytes(m.done)} / {human_bytes(m.total)} · {m.percent:.0f}% · ETA {human_eta(m.eta)}[/]"
         )
 
@@ -716,11 +716,11 @@ class FilesScreen(Screen, Connector):
             if self.cancel_flag.is_set():
                 msg = f"[#ffd166]przerwano[/] po {human_bytes(meter.done)}"
             else:
-                msg = (f"[#7cffb2]✔[/] {direction.split()[1]} {len(items)} el., {human_bytes(meter.done)} "
+                msg = (f"[#ffd166]✔[/] {direction.split()[1]} {len(items)} el., {human_bytes(meter.done)} "
                        f"w {meter.elapsed:.1f}s · średnio [b]{human_rate(meter.average)}[/]")
             self.app.call_from_thread(self.log_line, msg)
         except Exception as ex:  # noqa: BLE001
-            self.app.call_from_thread(self.log_line, f"[#ff5d73]błąd transferu:[/] {ex}")
+            self.app.call_from_thread(self.log_line, f"[#ff6b6b]błąd transferu:[/] {ex}")
         finally:
             self.busy = False
             src.marked.clear()
@@ -746,7 +746,7 @@ class SpeedScreen(Screen):
 
     def compose(self) -> ComposeResult:
         s = self.sess.server
-        yield Static(f"[b #7cffb2]⛏ kret[/]  [dim]test prędkości ·[/] {s.target}:{s.port}", id="files-head")
+        yield Static(f"[b #ffd166]✦ kometa[/]  [dim]test prędkości ·[/] {s.target}:{s.port}", id="files-head")
         with VerticalScroll(id="speed"):
             yield Static("", id="speed-info")
             yield Static("[b]Opóźnienie[/]", classes="speed-h")
@@ -790,7 +790,7 @@ class SpeedScreen(Screen):
         bar.update(total=m.total, progress=m.done)
         self.query_one(f"#{'up' if phase == 'upload' else 'down'}-spark", Sparkline).data = [0, *m.history]
         self.query_one(f"#{'up' if phase == 'upload' else 'down'}", Static).update(
-            f"[b #7cffb2]{human_rate(m.rate or m.average)}[/]  [dim]{m.percent:.0f}% · "
+            f"[b #ffd166]{human_rate(m.rate or m.average)}[/]  [dim]{m.percent:.0f}% · "
             f"{human_bytes(m.done)} / {human_bytes(m.total)}[/]")
 
     @work(thread=True, exclusive=True)
@@ -809,11 +809,11 @@ class SpeedScreen(Screen):
             res = self.sess.speedtest(self.size_mb, progress)
             mbit = lambda bps: bps * 8 / 1_000_000  # noqa: E731
             self.app.call_from_thread(self.query_one("#lat", Static).update,
-                                      f"[b #7cffb2]{res['latency_ms']:.1f} ms[/] [dim](round-trip komendy SSH)[/]")
+                                      f"[b #ffd166]{res['latency_ms']:.1f} ms[/] [dim](round-trip komendy SSH)[/]")
             self.app.call_from_thread(self.query_one("#up", Static).update,
-                                      f"[b #7cffb2]{human_rate(res['upload_bps'])}[/]  [dim]{mbit(res['upload_bps']):.1f} Mbit/s[/]")
+                                      f"[b #ffd166]{human_rate(res['upload_bps'])}[/]  [dim]{mbit(res['upload_bps']):.1f} Mbit/s[/]")
             self.app.call_from_thread(self.query_one("#down", Static).update,
-                                      f"[b #7cffb2]{human_rate(res['download_bps'])}[/]  [dim]{mbit(res['download_bps']):.1f} Mbit/s[/]")
+                                      f"[b #ffd166]{human_rate(res['download_bps'])}[/]  [dim]{mbit(res['download_bps']):.1f} Mbit/s[/]")
             self.app.call_from_thread(self.query_one("#speed-summary", Static).update,
                                       "[dim]Gotowe. [b]r[/b] — powtórz, [b]esc[/b] — wróć.[/]")
         except Exception as ex:  # noqa: BLE001
@@ -823,9 +823,9 @@ class SpeedScreen(Screen):
 
 
 # ===================================================================== app
-class KretApp(App):
-    CSS_PATH = "kret.tcss"
-    TITLE = "kret"
+class KometaApp(App):
+    CSS_PATH = "kometa.tcss"
+    TITLE = "kometa"
 
     def __init__(self, store: Store | None = None):
         super().__init__()
@@ -838,10 +838,10 @@ class KretApp(App):
 def main() -> None:
     import argparse
 
-    ap = argparse.ArgumentParser(prog="kret", description="Terminalowy menedżer SSH/SFTP z pomiarem prędkości.")
-    ap.add_argument("--version", action="version", version=f"kret {__version__}")
+    ap = argparse.ArgumentParser(prog="kometa", description="Terminalowy menedżer SSH/SFTP z pomiarem prędkości.")
+    ap.add_argument("--version", action="version", version=f"kometa {__version__}")
     ap.parse_args()
-    KretApp().run()
+    KometaApp().run()
 
 
 if __name__ == "__main__":

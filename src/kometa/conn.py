@@ -113,12 +113,12 @@ class _AskPolicy(paramiko.MissingHostKeyPolicy):
         raise UnknownHostKey(hostname, key)
 
 
-def kret_known_hosts() -> Path:
+def kometa_known_hosts() -> Path:
     return config_dir() / "known_hosts"
 
 
 def trust_host_key(exc: UnknownHostKey) -> None:
-    path = kret_known_hosts()
+    path = kometa_known_hosts()
     path.parent.mkdir(parents=True, exist_ok=True)
     hk = paramiko.HostKeys()
     if path.exists():
@@ -145,7 +145,7 @@ class Session:
             c.load_system_host_keys()
         except OSError:
             pass
-        kh = kret_known_hosts()
+        kh = kometa_known_hosts()
         if kh.exists():
             c.load_host_keys(str(kh))
         c.set_missing_host_key_policy(_AskPolicy())
@@ -296,7 +296,7 @@ class Session:
         assert self.sftp
         total = size_mb * 1024 * 1024
         payload = os.urandom(CHUNK)
-        remote = f"/tmp/.kret-speedtest-{os.getpid()}"
+        remote = f"/tmp/.kometa-speedtest-{os.getpid()}"
         result: dict = {"latency_ms": self.latency_ms()}
         up = Meter(total)
         with self.sftp.open(remote, "wb") as f:

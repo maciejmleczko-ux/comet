@@ -1,15 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>kret</title>
-  <rect width="512" height="512" rx="112" fill="#0e1116"/>
-  <g transform="translate(0 -40)">
-  <!-- mole: one arch -->
-  <path d="M136 376 V296 A120 120 0 0 1 376 296 V376 Z" fill="#d9b48f"/>
-  <!-- cursor eyes -->
-  <rect x="200" y="250" width="22" height="40" rx="4" fill="#7cffb2"/>
-  <rect x="290" y="250" width="22" height="40" rx="4" fill="#7cffb2"/>
-  <!-- nose -->
-  <circle cx="256" cy="326" r="20" fill="#ff8fab"/>
-  <!-- ground / tunnel line -->
-  <rect x="96" y="372" width="320" height="16" rx="8" fill="#7cffb2"/>
-</g>
+  <title>kometa</title>
+  <rect width="512" height="512" rx="112" fill="#14122e"/>
+  <!-- tail -->
+  <g stroke-linecap="round" fill="none">
+    <line x1="226" y1="222" x2="150" y2="298" stroke="#ff8a7a" stroke-width="26"/>
+    <line x1="258" y1="254" x2="122" y2="390" stroke="#ff6b6b" stroke-width="26"/>
+    <line x1="290" y1="286" x2="214" y2="362" stroke="#ff8a7a" stroke-width="26"/>
+  </g>
+  <!-- head -->
+  <circle cx="320" cy="192" r="76" fill="#ffd166"/>
 </svg>

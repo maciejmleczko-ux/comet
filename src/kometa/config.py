@@ -1,4 +1,4 @@
-"""Server list storage (~/.config/kret/servers.json)."""
+"""Server list storage (~/.config/kometa/servers.json)."""
 from __future__ import annotations
 
 import json
@@ -9,11 +9,11 @@ from pathlib import Path
 
 
 def config_dir() -> Path:
-    base = os.environ.get("KRET_HOME")
+    base = os.environ.get("KOMETA_HOME")
     if base:
         return Path(base).expanduser()
     xdg = os.environ.get("XDG_CONFIG_HOME")
-    return (Path(xdg) if xdg else Path.home() / ".config") / "kret"
+    return (Path(xdg) if xdg else Path.home() / ".config") / "kometa"
 
 
 @dataclass
