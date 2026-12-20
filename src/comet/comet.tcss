@@ -1,4 +1,4 @@
-/* kometa — paleta: tło #14122e, mięta #ffd166, piasek #ff8a7a, róż #ff6b6b */
+/* comet — palette: bg #14122e, yellow #ffd166, salmon #ff8a7a, coral #ff6b6b */
 * {
     scrollbar-color: #3a3566;
     scrollbar-color-hover: #4a4480;

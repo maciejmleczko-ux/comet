@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "kometa"
+name = "comet-ssh"
 version = "0.1.0"
-description = "Terminalowy menedżer SSH/SFTP (TUI): serwery, shell, przesyłanie plików z prędkością na żywo i test przepustowości."
+description = "Terminal (TUI) SSH/SFTP manager: servers, one-key shell, dual-pane file transfer with live speed, and a bandwidth test."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -20,10 +20,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/maciejmleczko-ux/kometa"
+Homepage = "https://github.com/maciejmleczko-ux/comet"
 
 [project.scripts]
-kometa = "kometa.app:main"
+comet = "comet.app:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/kometa"]
+packages = ["src/comet"]

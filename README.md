@@ -1,96 +1,96 @@
 <p align="center">
-  <img src="assets/logo.svg" width="160" alt="kometa logo">
+  <img src="assets/logo.svg" width="160" alt="comet logo">
 </p>
 
-<h1 align="center">kometa</h1>
+<h1 align="center">comet</h1>
 
 <p align="center">
-  <b>Skacz między serwerami z prędkością komety.</b><br>
-  Terminalowy (TUI) menedżer SSH: lista serwerów, shell jednym klawiszem, dwupanelowe SFTP z prędkością na żywo i test przepustowości.
+  <b>Jump between your servers at comet speed.</b><br>
+  A terminal (TUI) SSH manager: server list, one-key shell, dual-pane SFTP with live transfer speed, and a bandwidth test.
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/01-servers.png" width="860" alt="Lista serwerów">
+  <img src="assets/screenshots/01-servers.png" width="860" alt="Server list">
 </p>
 
-## Co potrafi
+## Features
 
-- **Menedżer serwerów**: dodawanie, edycja, usuwanie, grupy, notatki, wyszukiwarka (`/`) i import z `~/.ssh/config`.
-- **Status na żywo**: każdy serwer ma TCP ping w ms, odświeżany co 30 s. Offline widać od razu.
-- **Shell jednym Enterem**: kometa uruchamia Twój systemowy `ssh` (klucze, agent i `~/.ssh/config` działają jak zwykle). Bez `ssh` w systemie przełącza się na wbudowany shell Paramiko.
-- **Przesyłanie plików (SFTP)**: dwa panele (lokalny i zdalny), zaznaczanie wielu plików, całe katalogi rekurencyjnie, tworzenie i usuwanie folderów.
-- **Prędkość przesyłu**: pasek postępu, aktualna prędkość (MB/s), ETA, wykres prędkości i średnia po zakończeniu. Transfer można przerwać klawiszem `x`.
-- **Test prędkości**: opóźnienie (round-trip SSH), upload i download w MB/s i Mbit/s; do wyboru 10, 50 lub 200 MB.
-- **Bezpieczeństwo**: nieznany klucz hosta trzeba zatwierdzić (pokazuje się fingerprint). Hasła nie są nigdzie zapisywane, kometa pyta o nie tylko wtedy, gdy klucz i agent zawiodą.
+- **Server manager**: add, edit and delete servers, with groups, notes, search (`/`) and import from `~/.ssh/config`.
+- **Live status**: each server shows a TCP ping in ms, refreshed every 30 s, so offline hosts stand out immediately.
+- **One-key shell**: `Enter` launches your system `ssh`, so your keys, agent and `~/.ssh/config` work as usual. If `ssh` isn't installed, comet falls back to a built-in Paramiko shell.
+- **File transfer (SFTP)**: local and remote panes, multi-select, recursive directories, create and delete folders.
+- **Transfer speed**: progress bar, current speed (MB/s), ETA, a speed sparkline and the average when done. Press `x` to abort.
+- **Speed test**: latency (SSH round-trip), plus upload and download in MB/s and Mbit/s, with a 10, 50 or 200 MB payload.
+- **Safe by default**: unknown host keys must be approved (the fingerprint is shown). Passwords are never stored; comet only asks for one when key and agent authentication fail.
 
 <p align="center">
-  <img src="assets/screenshots/03-files-done.png" width="860" alt="Pliki SFTP">
-  <img src="assets/screenshots/04-speedtest.png" width="860" alt="Test prędkości">
+  <img src="assets/screenshots/03-files-done.png" width="860" alt="SFTP file manager">
+  <img src="assets/screenshots/04-speedtest.png" width="860" alt="Speed test">
 </p>
 
-## Instalacja
+## Install
 
-Wymaga Pythona 3.10+ (macOS lub Linux; na Windowsie działa przez WSL).
+Requires Python 3.10+ on macOS or Linux (on Windows, use WSL).
 
 ```bash
-pipx install git+https://github.com/maciejmleczko-ux/kometa.git
-# albo
-pip install git+https://github.com/maciejmleczko-ux/kometa.git
+pipx install git+https://github.com/maciejmleczko-ux/comet.git
+# or
+pip install git+https://github.com/maciejmleczko-ux/comet.git
 ```
 
-Uruchomienie:
+Run it:
 
 ```bash
-kometa
+comet
 ```
 
-## Skróty klawiszowe
+## Keys
 
-**Lista serwerów**
+**Server list**
 
-| Klawisz | Akcja |
+| Key | Action |
 |---|---|
-| `Enter` | połącz (shell) |
-| `f` | pliki (SFTP) |
-| `s` | test prędkości |
-| `a` / `e` / `d` | dodaj / edytuj / usuń serwer |
-| `i` | importuj `~/.ssh/config` |
-| `p` | odśwież ping |
-| `/` | szukaj |
-| `q` | wyjście |
+| `Enter` | connect (shell) |
+| `f` | files (SFTP) |
+| `s` | speed test |
+| `a` / `e` / `d` | add / edit / delete server |
+| `i` | import `~/.ssh/config` |
+| `p` | refresh ping |
+| `/` | search |
+| `q` | quit |
 
-**Pliki**
+**Files**
 
-| Klawisz | Akcja |
+| Key | Action |
 |---|---|
-| `Tab` | przełącz panel |
-| `Enter` / `Backspace` | wejdź do katalogu / w górę |
-| `Space` | zaznacz plik |
-| `c` / `F5` | kopiuj do drugiego panelu (upload lub download) |
-| `m` / `F7` | nowy katalog |
-| `d` / `F8` | usuń |
-| `x` | przerwij transfer |
-| `r` | odśwież |
-| `Esc` | wróć |
+| `Tab` | switch pane |
+| `Enter` / `Backspace` | open directory / go up |
+| `Space` | select file |
+| `c` / `F5` | copy to the other pane (upload or download) |
+| `m` / `F7` | new directory |
+| `d` / `F8` | delete |
+| `x` | abort transfer |
+| `r` | refresh |
+| `Esc` | back |
 
-## Gdzie są dane
+## Where data lives
 
-- lista serwerów: `~/.config/kometa/servers.json` (uprawnienia `600`)
-- zaufane klucze hostów: `~/.config/kometa/known_hosts` (oprócz systemowego `~/.ssh/known_hosts`)
+- server list: `~/.config/comet/servers.json` (mode `600`)
+- trusted host keys: `~/.config/comet/known_hosts` (on top of the system `~/.ssh/known_hosts`)
 
-Katalog można zmienić zmienną `KOMETA_HOME`.
+Set `COMET_HOME` to use a different directory.
 
-## Rozwój
+## Development
 
 ```bash
-git clone https://github.com/maciejmleczko-ux/kometa.git && cd kometa
+git clone https://github.com/maciejmleczko-ux/comet.git && cd comet
 pip install -e . asyncssh
-python tests/test_e2e.py        # pełny test UI na lokalnym serwerze SFTP
-python tests/fake_server.py     # serwer demo: kometa@127.0.0.1:2222, hasło "kometa"
+python tests/test_e2e.py        # full headless UI test against a local SFTP server
+python tests/fake_server.py     # demo server: comet@127.0.0.1:2222, password "comet"
 ```
 
-Zbudowane w [Textual](https://github.com/Textualize/textual) + [Paramiko](https://www.paramiko.org/).
+Built with [Textual](https://github.com/Textualize/textual) and [Paramiko](https://www.paramiko.org/).
 
-## Licencja
+## License
 
 MIT

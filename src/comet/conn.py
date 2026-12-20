@@ -105,7 +105,7 @@ class UnknownHostKey(Exception):
         self.host = host
         self.key = key
         fp = key.fingerprint if hasattr(key, "fingerprint") else key.get_base64()[:32]
-        super().__init__(f"Nieznany klucz hosta {host}: {key.get_name()} {fp}")
+        super().__init__(f"Unknown host key for {host}: {key.get_name()} {fp}")
 
 
 class _AskPolicy(paramiko.MissingHostKeyPolicy):
@@ -113,12 +113,12 @@ class _AskPolicy(paramiko.MissingHostKeyPolicy):
         raise UnknownHostKey(hostname, key)
 
 
-def kometa_known_hosts() -> Path:
+def comet_known_hosts() -> Path:
     return config_dir() / "known_hosts"
 
 
 def trust_host_key(exc: UnknownHostKey) -> None:
-    path = kometa_known_hosts()
+    path = comet_known_hosts()
     path.parent.mkdir(parents=True, exist_ok=True)
     hk = paramiko.HostKeys()
     if path.exists():
@@ -145,7 +145,7 @@ class Session:
             c.load_system_host_keys()
         except OSError:
             pass
-        kh = kometa_known_hosts()
+        kh = comet_known_hosts()
         if kh.exists():
             c.load_host_keys(str(kh))
         c.set_missing_host_key_policy(_AskPolicy())
@@ -296,7 +296,7 @@ class Session:
         assert self.sftp
         total = size_mb * 1024 * 1024
         payload = os.urandom(CHUNK)
-        remote = f"/tmp/.kometa-speedtest-{os.getpid()}"
+        remote = f"/tmp/.comet-speedtest-{os.getpid()}"
         result: dict = {"latency_ms": self.latency_ms()}
         up = Meter(total)
         with self.sftp.open(remote, "wb") as f:

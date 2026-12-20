@@ -1,4 +1,4 @@
-"""kometa — terminalowy menedżer SSH/SFTP."""
+"""comet — terminal SSH/SFTP manager."""
 from __future__ import annotations
 
 import shutil
@@ -53,7 +53,7 @@ LOGO = (
 
 # =================================================================== modals
 class ConfirmModal(ModalScreen[bool]):
-    BINDINGS = [Binding("escape", "no", "Nie"), Binding("y,t", "yes", "Tak")]
+    BINDINGS = [Binding("escape,n", "no", "No"), Binding("y", "yes", "Yes")]
 
     def __init__(self, title: str, body: str = ""):
         super().__init__()
@@ -65,8 +65,8 @@ class ConfirmModal(ModalScreen[bool]):
             if self._body:
                 yield Static(self._body, classes="dialog-body")
             with Horizontal(classes="dialog-buttons"):
-                yield Button("Tak", variant="success", id="yes")
-                yield Button("Nie", variant="default", id="no")
+                yield Button("Yes", variant="success", id="yes")
+                yield Button("No", variant="default", id="no")
 
     @on(Button.Pressed, "#yes")
     def action_yes(self) -> None:
@@ -78,7 +78,7 @@ class ConfirmModal(ModalScreen[bool]):
 
 
 class PromptModal(ModalScreen[str | None]):
-    BINDINGS = [Binding("escape", "cancel", "Anuluj")]
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
 
     def __init__(self, title: str, placeholder: str = "", password: bool = False, value: str = ""):
         super().__init__()
@@ -90,7 +90,7 @@ class PromptModal(ModalScreen[str | None]):
             yield Input(value=self._val, placeholder=self._ph, password=self._pw, id="prompt")
             with Horizontal(classes="dialog-buttons"):
                 yield Button("OK", variant="success", id="ok")
-                yield Button("Anuluj", id="cancel")
+                yield Button("Cancel", id="cancel")
 
     @on(Input.Submitted)
     @on(Button.Pressed, "#ok")
@@ -103,7 +103,7 @@ class PromptModal(ModalScreen[str | None]):
 
 
 class ServerForm(ModalScreen[Server | None]):
-    BINDINGS = [Binding("escape", "cancel", "Anuluj"), Binding("ctrl+s", "save", "Zapisz")]
+    BINDINGS = [Binding("escape", "cancel", "Cancel"), Binding("ctrl+s", "save", "Save")]
 
     def __init__(self, server: Server | None = None):
         super().__init__()
@@ -112,23 +112,23 @@ class ServerForm(ModalScreen[Server | None]):
     def compose(self) -> ComposeResult:
         s = self.server
         with Vertical(classes="dialog form"):
-            yield Label("Edytuj serwer" if s else "Nowy serwer", classes="dialog-title")
+            yield Label("Edit server" if s else "New server", classes="dialog-title")
             for fid, label, val, ph in (
-                ("name", "Nazwa", s.name if s else "", "np. produkcja-web"),
-                ("host", "Host", s.host if s else "", "adres IP lub domena"),
+                ("name", "Name", s.name if s else "", "e.g. prod-web"),
+                ("host", "Host", s.host if s else "", "IP address or domain"),
                 ("port", "Port", str(s.port) if s else "22", "22"),
-                ("user", "Użytkownik", s.user if s else "", "root"),
-                ("key", "Klucz prywatny", s.key if s else "", "~/.ssh/id_ed25519 (opcjonalnie)"),
-                ("group", "Grupa", s.group if s else "", "np. klienci, prywatne"),
-                ("note", "Notatka", s.note if s else "", ""),
+                ("user", "User", s.user if s else "", "root"),
+                ("key", "Private key", s.key if s else "", "~/.ssh/id_ed25519 (optional)"),
+                ("group", "Group", s.group if s else "", "e.g. clients, personal"),
+                ("note", "Note", s.note if s else "", ""),
             ):
                 with Horizontal(classes="form-row"):
                     yield Label(label, classes="form-label")
                     yield Input(value=val, placeholder=ph, id=f"f-{fid}")
             yield Label("", id="form-error", classes="error")
             with Horizontal(classes="dialog-buttons"):
-                yield Button("Zapisz", variant="success", id="save")
-                yield Button("Anuluj", id="cancel")
+                yield Button("Save", variant="success", id="save")
+                yield Button("Cancel", id="cancel")
 
     def _v(self, fid: str) -> str:
         return self.query_one(f"#f-{fid}", Input).value.strip()
@@ -140,10 +140,10 @@ class ServerForm(ModalScreen[Server | None]):
             port = int(self._v("port") or 22)
             assert 0 < port < 65536
         except (ValueError, AssertionError):
-            self.query_one("#form-error", Label).update("Port musi być liczbą 1–65535")
+            self.query_one("#form-error", Label).update("Port must be a number 1–65535")
             return
         if not host:
-            self.query_one("#form-error", Label).update("Host jest wymagany")
+            self.query_one("#form-error", Label).update("Host is required")
             return
         srv = Server(name=name or host, host=host, port=port, user=self._v("user"), key=self._v("key"),
                      group=self._v("group"), note=self._v("note"))
@@ -158,9 +158,9 @@ class ServerForm(ModalScreen[Server | None]):
 
 # ============================================================ connect helper
 class Connector:
-    """Mixin: connect with host-key confirmation and password fallback (runs in worker thread)."""
+    """Mixin: connect with host-key confirmation and password fallback (runs in a worker thread)."""
 
-    app: "KometaApp"
+    app: "CometApp"
 
     def ask(self, screen):
         """Show a modal from a worker thread and block until it's dismissed."""
@@ -182,19 +182,19 @@ class Connector:
                 return Session(server, password).connect()
             except UnknownHostKey as e:
                 ok = self.ask(
-                    ConfirmModal("Nowy klucz hosta", f"{e}\n\nZaufać i zapisać ten klucz?"),
+                    ConfirmModal("New host key", f"{e}\n\nTrust and save this key?"),
                 )
                 if not ok:
                     return None
                 trust_host_key(e)
             except AuthNeeded:
                 password = self.ask(
-                    PromptModal(f"Hasło dla {server.target}", password=True),
+                    PromptModal(f"Password for {server.target}", password=True),
                 )
                 if password is None:
                     return None
             except Exception as e:  # noqa: BLE001
-                self.app.call_from_thread(self.app.notify, f"Błąd połączenia: {e}", severity="error", timeout=6)
+                self.app.call_from_thread(self.app.notify, f"Connection error: {e}", severity="error", timeout=6)
                 return None
         return None
 
@@ -202,16 +202,16 @@ class Connector:
 # ============================================================== main screen
 class ServersScreen(Screen, Connector):
     BINDINGS = [
-        Binding("enter", "shell", "Połącz"),
-        Binding("f", "files", "Pliki"),
-        Binding("s", "speed", "Prędkość"),
-        Binding("a", "add", "Dodaj"),
-        Binding("e", "edit", "Edytuj"),
-        Binding("d", "delete", "Usuń"),
-        Binding("i", "import", "Import ~/.ssh/config"),
+        Binding("enter", "shell", "Connect"),
+        Binding("f", "files", "Files"),
+        Binding("s", "speed", "Speed"),
+        Binding("a", "add", "Add"),
+        Binding("e", "edit", "Edit"),
+        Binding("d", "delete", "Delete"),
+        Binding("i", "import", "Import ssh config"),
         Binding("p", "ping", "Ping"),
-        Binding("slash", "search", "Szukaj"),
-        Binding("q", "app.quit", "Wyjdź"),
+        Binding("slash", "search", "Search"),
+        Binding("q", "app.quit", "Quit"),
     ]
 
     def __init__(self):
@@ -227,9 +227,9 @@ class ServersScreen(Screen, Connector):
         with Horizontal(id="topbar"):
             yield Static(LOGO, id="logo")
             with Vertical(id="brand"):
-                yield Static(f"[b #ffd166]kometa[/] [dim]v{__version__}[/]")
-                yield Static("[dim]skacz między serwerami · ssh · sftp · speed[/]")
-            yield Input(placeholder="/ szukaj serwera…", id="search")
+                yield Static(f"[b #ffd166]comet[/] [dim]v{__version__}[/]")
+                yield Static("[dim]jump between your servers · ssh · sftp · speed[/]")
+            yield Input(placeholder="/ search servers…", id="search")
         with Horizontal(id="main"):
             yield DataTable(id="servers", cursor_type="row", zebra_stripes=True)
             yield Static(id="details")
@@ -237,7 +237,7 @@ class ServersScreen(Screen, Connector):
 
     def on_mount(self) -> None:
         t = self.query_one("#servers", DataTable)
-        t.add_columns(" ", "Nazwa", "Host", "Użytkownik", "Grupa", "Ping")
+        t.add_columns(" ", "Name", "Host", "User", "Group", "Ping")
         self.refresh_table()
         t.focus()
         self.action_ping()
@@ -288,17 +288,17 @@ class ServersScreen(Screen, Connector):
         d = self.query_one("#details", Static)
         s = self.current()
         if not s:
-            d.update("[dim]Brak serwerów.\n\nNaciśnij [b]a[/b], żeby dodać serwer,\nalbo [b]i[/b], żeby zaimportować ~/.ssh/config.[/]")
+            d.update("[dim]No servers yet.\n\nPress [b]a[/b] to add one,\nor [b]i[/b] to import ~/.ssh/config.[/]")
             return
         dot, ping = self.ping_cell(s.id)
         d.update(
             f"[b #ffd166]{s.name}[/]\n\n"
             f"[dim]host[/]    {s.host}\n[dim]port[/]    {s.port}\n[dim]user[/]    {s.user or '—'}\n"
-            f"[dim]klucz[/]   {s.key or 'agent / domyślne'}\n[dim]grupa[/]   {s.group or '—'}\n"
+            f"[dim]key[/]     {s.key or 'agent / default'}\n[dim]group[/]   {s.group or '—'}\n"
             f"[dim]ping[/]    {ping.markup}\n\n"
             + (f"[italic]{s.note}[/]\n\n" if s.note else "")
             + f"[dim]$ {' '.join(s.ssh_args())}[/]\n\n"
-            "[#ffd166]⏎[/] shell   [#ffd166]f[/] pliki   [#ffd166]s[/] test prędkości"
+            "[#ffd166]⏎[/] shell   [#ffd166]f[/] files   [#ffd166]s[/] speed test"
         )
 
     @on(DataTable.RowHighlighted)
@@ -350,11 +350,11 @@ class ServersScreen(Screen, Connector):
             if ok:
                 self.store.remove(s.id)
                 self.refresh_table()
-        self.app.push_screen(ConfirmModal(f"Usunąć serwer „{s.name}”?", f"{s.target}:{s.port}"), done)
+        self.app.push_screen(ConfirmModal(f"Delete server “{s.name}”?", f"{s.target}:{s.port}"), done)
 
     def action_import(self) -> None:
         n = self.store.import_ssh_config()
-        self.notify(f"Zaimportowano {n} serwerów z ~/.ssh/config" if n else "Nic nowego w ~/.ssh/config")
+        self.notify(f"Imported {n} servers from ~/.ssh/config" if n else "Nothing new in ~/.ssh/config")
         self.refresh_table()
         self.action_ping()
 
@@ -376,7 +376,7 @@ class ServersScreen(Screen, Connector):
             return
         if shutil.which("ssh"):
             with self.app.suspend():
-                print(f"\033[38;2;255;209;102m✦  kometa → {s.target}:{s.port}\033[0m\n")
+                print(f"\033[38;2;255;209;102m✦  comet → {s.target}:{s.port}\033[0m\n")
                 subprocess.call(s.ssh_args())
             return
         self._fallback_shell(s)
@@ -404,7 +404,7 @@ class ServersScreen(Screen, Connector):
 
     @work(thread=True, exclusive=True, group="connect")
     def _open(self, s: Server, what: str) -> None:
-        self.app.call_from_thread(self.notify, f"Łączę z {s.target}…", timeout=2)
+        self.app.call_from_thread(self.notify, f"Connecting to {s.target}…", timeout=2)
         sess = self.connect_blocking(s)
         if not sess:
             return
@@ -431,9 +431,9 @@ class Pane(Vertical):
     def on_mount(self) -> None:
         t = self.table
         t.add_column(" ", width=1, key="mark")
-        t.add_column("Nazwa", width=30, key="name")
-        t.add_column("Rozmiar", width=9, key="size")
-        t.add_column("Zmieniono", width=14, key="mtime")
+        t.add_column("Name", width=30, key="name")
+        t.add_column("Size", width=9, key="size")
+        t.add_column("Modified", width=14, key="mtime")
 
     def on_resize(self) -> None:
         t = self.table
@@ -480,16 +480,16 @@ class Pane(Vertical):
 
 class FilesScreen(Screen, Connector):
     BINDINGS = [
-        Binding("escape", "back", "Wróć"),
-        Binding("tab", "switch", "Panel", priority=True),
-        Binding("enter", "open", "Otwórz", show=False),
-        Binding("backspace", "up", "W górę"),
-        Binding("space", "mark", "Zaznacz"),
-        Binding("c,f5", "copy", "Kopiuj →"),
-        Binding("m,f7", "mkdir", "Nowy katalog"),
-        Binding("d,f8", "delete", "Usuń"),
-        Binding("r", "refresh", "Odśwież"),
-        Binding("x", "cancel", "Przerwij"),
+        Binding("escape", "back", "Back"),
+        Binding("tab", "switch", "Pane", priority=True),
+        Binding("enter", "open", "Open", show=False),
+        Binding("backspace", "up", "Up"),
+        Binding("space", "mark", "Select"),
+        Binding("c,f5", "copy", "Copy →"),
+        Binding("m,f7", "mkdir", "New dir"),
+        Binding("d,f8", "delete", "Delete"),
+        Binding("r", "refresh", "Refresh"),
+        Binding("x", "cancel", "Abort"),
     ]
 
     def __init__(self, session: Session):
@@ -500,13 +500,13 @@ class FilesScreen(Screen, Connector):
 
     def compose(self) -> ComposeResult:
         s = self.sess.server
-        yield Static(f"[b #ffd166]✦ kometa[/]  [dim]pliki ·[/] {s.target}:{s.port}", id="files-head")
+        yield Static(f"[b #ffd166]✦ comet[/]  [dim]files ·[/] {s.target}:{s.port}", id="files-head")
         with Horizontal(id="panes"):
-            yield Pane("local", "◧ Lokalnie")
+            yield Pane("local", "◧ Local")
             yield Pane("remote", f"◨ {s.name}")
         with Vertical(id="transfer"):
             with Horizontal(id="transfer-row"):
-                yield Label("Gotowy. Zaznacz pliki spacją, kopiuj klawiszem [b]c[/b].", id="transfer-label")
+                yield Label("Ready. Select files with space, copy with [b]c[/b].", id="transfer-label")
                 yield Sparkline([0], id="transfer-spark")
             yield ProgressBar(total=100, show_eta=False, id="transfer-bar")
             yield RichLog(id="transfer-log", markup=True, max_lines=200)
@@ -573,7 +573,7 @@ class FilesScreen(Screen, Connector):
     # ---------------------------------------------------------- actions
     def action_back(self) -> None:
         if self.busy:
-            self.notify("Trwa transfer — przerwij go klawiszem x", severity="warning")
+            self.notify("Transfer in progress — press x to abort", severity="warning")
             return
         self.app.pop_screen()
 
@@ -625,7 +625,7 @@ class FilesScreen(Screen, Connector):
             except OSError as e:
                 self.notify(str(e), severity="error")
             self.reload(p)
-        self.app.push_screen(PromptModal("Nazwa nowego katalogu"), done)
+        self.app.push_screen(PromptModal("New directory name"), done)
 
     def action_delete(self) -> None:
         p = self.active()
@@ -633,11 +633,11 @@ class FilesScreen(Screen, Connector):
         if not items or self.busy:
             return
         names = ", ".join(e.name for e in items[:5]) + (" …" if len(items) > 5 else "")
-        where = "lokalnie" if p is self.local else f"na {self.sess.server.name}"
+        where = "locally" if p is self.local else f"on {self.sess.server.name}"
         def done(ok: bool | None) -> None:
             if ok:
                 self._delete(p, items)
-        self.app.push_screen(ConfirmModal(f"Usunąć {len(items)} el. {where}?", names), done)
+        self.app.push_screen(ConfirmModal(f"Delete {len(items)} item(s) {where}?", names), done)
 
     @work(thread=True)
     def _delete(self, p: Pane, items: list[Entry]) -> None:
@@ -648,9 +648,9 @@ class FilesScreen(Screen, Connector):
                     shutil.rmtree(path) if e.is_dir else Path(path).unlink()
                 else:
                     self.sess.remove(path)
-                self.app.call_from_thread(self.log_line, f"[#ff6b6b]✖[/] usunięto {e.name}")
+                self.app.call_from_thread(self.log_line, f"[#ff6b6b]✖[/] deleted {e.name}")
             except OSError as ex:
-                self.app.call_from_thread(self.log_line, f"[#ff6b6b]błąd[/] {e.name}: {ex}")
+                self.app.call_from_thread(self.log_line, f"[#ff6b6b]error[/] {e.name}: {ex}")
         p.marked.clear()
         self.app.call_from_thread(self.reload, p)
 
@@ -660,7 +660,7 @@ class FilesScreen(Screen, Connector):
 
     def action_copy(self) -> None:
         if self.busy:
-            self.notify("Transfer już trwa", severity="warning")
+            self.notify("A transfer is already running", severity="warning")
             return
         src = self.active()
         items = [e for e in src.targets() if e.name != ".."]
@@ -686,7 +686,7 @@ class FilesScreen(Screen, Connector):
     def _transfer(self, src: Pane, dst: Pane, items: list[Entry]) -> None:
         self.busy = True
         upload = src is self.local
-        direction = "⬆ wysyłanie" if upload else "⬇ pobieranie"
+        direction = "⬆ upload" if upload else "⬇ download"
         try:
             total = sum(local_size(Path(self.join(src, e.name))) if upload
                         else self.sess.remote_size(self.join(src, e.name)) for e in items)
@@ -714,13 +714,13 @@ class FilesScreen(Screen, Connector):
                 stop.set()
             self.app.call_from_thread(self.show_progress, meter, current["name"], direction)
             if self.cancel_flag.is_set():
-                msg = f"[#ffd166]przerwano[/] po {human_bytes(meter.done)}"
+                msg = f"[#ffd166]aborted[/] after {human_bytes(meter.done)}"
             else:
-                msg = (f"[#ffd166]✔[/] {direction.split()[1]} {len(items)} el., {human_bytes(meter.done)} "
-                       f"w {meter.elapsed:.1f}s · średnio [b]{human_rate(meter.average)}[/]")
+                msg = (f"[#ffd166]✔[/] {direction.split()[1]} {len(items)} item(s), {human_bytes(meter.done)} "
+                       f"in {meter.elapsed:.1f}s · avg [b]{human_rate(meter.average)}[/]")
             self.app.call_from_thread(self.log_line, msg)
         except Exception as ex:  # noqa: BLE001
-            self.app.call_from_thread(self.log_line, f"[#ff6b6b]błąd transferu:[/] {ex}")
+            self.app.call_from_thread(self.log_line, f"[#ff6b6b]transfer error:[/] {ex}")
         finally:
             self.busy = False
             src.marked.clear()
@@ -731,8 +731,8 @@ class FilesScreen(Screen, Connector):
 # ============================================================== speed screen
 class SpeedScreen(Screen):
     BINDINGS = [
-        Binding("escape", "back", "Wróć"),
-        Binding("r", "run", "Uruchom ponownie"),
+        Binding("escape", "back", "Back"),
+        Binding("r", "run", "Run again"),
         Binding("1", "size(10)", "10 MB"),
         Binding("2", "size(50)", "50 MB"),
         Binding("3", "size(200)", "200 MB"),
@@ -746,16 +746,16 @@ class SpeedScreen(Screen):
 
     def compose(self) -> ComposeResult:
         s = self.sess.server
-        yield Static(f"[b #ffd166]✦ kometa[/]  [dim]test prędkości ·[/] {s.target}:{s.port}", id="files-head")
+        yield Static(f"[b #ffd166]✦ comet[/]  [dim]speed test ·[/] {s.target}:{s.port}", id="files-head")
         with VerticalScroll(id="speed"):
             yield Static("", id="speed-info")
-            yield Static("[b]Opóźnienie[/]", classes="speed-h")
+            yield Static("[b]Latency[/]", classes="speed-h")
             yield Static("—", id="lat", classes="speed-val")
-            yield Static("[b]⬆ Wysyłanie[/]", classes="speed-h")
+            yield Static("[b]⬆ Upload[/]", classes="speed-h")
             yield Static("—", id="up", classes="speed-val")
             yield ProgressBar(total=100, show_eta=False, id="up-bar")
             yield Sparkline([0], id="up-spark")
-            yield Static("[b]⬇ Pobieranie[/]", classes="speed-h")
+            yield Static("[b]⬇ Download[/]", classes="speed-h")
             yield Static("—", id="down", classes="speed-val")
             yield ProgressBar(total=100, show_eta=False, id="down-bar")
             yield Sparkline([0], id="down-spark")
@@ -780,8 +780,8 @@ class SpeedScreen(Screen):
         if self.running:
             return
         self.query_one("#speed-info", Static).update(
-            f"[dim]Przesyłam {self.size_mb} MB losowych danych przez SFTP (tam i z powrotem). "
-            f"Rozmiar: 1 / 2 / 3 = 10 / 50 / 200 MB[/]")
+            f"[dim]Sending {self.size_mb} MB of random data over SFTP (up and back down). "
+            f"Size: 1 / 2 / 3 = 10 / 50 / 200 MB[/]")
         self.query_one("#speed-summary", Static).update("")
         self._run()
 
@@ -805,27 +805,27 @@ class SpeedScreen(Screen):
                 self.app.call_from_thread(self._progress, phase, m)
 
         try:
-            self.app.call_from_thread(self.query_one("#lat", Static).update, "[dim]mierzę…[/]")
+            self.app.call_from_thread(self.query_one("#lat", Static).update, "[dim]measuring…[/]")
             res = self.sess.speedtest(self.size_mb, progress)
             mbit = lambda bps: bps * 8 / 1_000_000  # noqa: E731
             self.app.call_from_thread(self.query_one("#lat", Static).update,
-                                      f"[b #ffd166]{res['latency_ms']:.1f} ms[/] [dim](round-trip komendy SSH)[/]")
+                                      f"[b #ffd166]{res['latency_ms']:.1f} ms[/] [dim](SSH command round-trip)[/]")
             self.app.call_from_thread(self.query_one("#up", Static).update,
                                       f"[b #ffd166]{human_rate(res['upload_bps'])}[/]  [dim]{mbit(res['upload_bps']):.1f} Mbit/s[/]")
             self.app.call_from_thread(self.query_one("#down", Static).update,
                                       f"[b #ffd166]{human_rate(res['download_bps'])}[/]  [dim]{mbit(res['download_bps']):.1f} Mbit/s[/]")
             self.app.call_from_thread(self.query_one("#speed-summary", Static).update,
-                                      "[dim]Gotowe. [b]r[/b] — powtórz, [b]esc[/b] — wróć.[/]")
+                                      "[dim]Done. [b]r[/b] — run again, [b]esc[/b] — back.[/]")
         except Exception as ex:  # noqa: BLE001
-            self.app.call_from_thread(self.notify, f"Test nie powiódł się: {ex}", severity="error")
+            self.app.call_from_thread(self.notify, f"Speed test failed: {ex}", severity="error")
         finally:
             self.running = False
 
 
 # ===================================================================== app
-class KometaApp(App):
-    CSS_PATH = "kometa.tcss"
-    TITLE = "kometa"
+class CometApp(App):
+    CSS_PATH = "comet.tcss"
+    TITLE = "comet"
 
     def __init__(self, store: Store | None = None):
         super().__init__()
@@ -838,10 +838,10 @@ class KometaApp(App):
 def main() -> None:
     import argparse
 
-    ap = argparse.ArgumentParser(prog="kometa", description="Terminalowy menedżer SSH/SFTP z pomiarem prędkości.")
-    ap.add_argument("--version", action="version", version=f"kometa {__version__}")
+    ap = argparse.ArgumentParser(prog="comet", description="Terminal SSH/SFTP manager with live transfer speed.")
+    ap.add_argument("--version", action="version", version=f"comet {__version__}")
     ap.parse_args()
-    KometaApp().run()
+    CometApp().run()
 
 
 if __name__ == "__main__":

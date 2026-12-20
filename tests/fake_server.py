@@ -1,4 +1,4 @@
-"""Tiny local SSH/SFTP server (asyncssh) for tests and demos. Password: kometa / kometa."""
+"""Tiny local SSH/SFTP server (asyncssh) for tests and demos. Login: comet / comet."""
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +17,7 @@ class _Server(asyncssh.SSHServer):
         return True
 
     def validate_password(self, username, password):
-        return username == "kometa" and password == "kometa"
+        return username == "comet" and password == "comet"
 
 
 async def _process(proc: asyncssh.SSHServerProcess):
@@ -25,7 +25,7 @@ async def _process(proc: asyncssh.SSHServerProcess):
 
 
 def start(port: int = 2222, root: str | None = None) -> tuple[str, threading.Thread]:
-    root = root or tempfile.mkdtemp(prefix="kometa-root-")
+    root = root or tempfile.mkdtemp(prefix="comet-root-")
     os.makedirs(os.path.join(root, "tmp"), exist_ok=True)
     key = asyncssh.generate_private_key("ssh-ed25519")
     ready = threading.Event()
@@ -52,5 +52,5 @@ def start(port: int = 2222, root: str | None = None) -> tuple[str, threading.Thr
 
 if __name__ == "__main__":
     r, t = start()
-    print("SFTP root:", r, "→ ssh kometa@127.0.0.1 -p 2222 (hasło: kometa)")
+    print("SFTP root:", r, "→ ssh comet@127.0.0.1 -p 2222 (password: comet)")
     t.join()

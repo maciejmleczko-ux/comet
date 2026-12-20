@@ -8,35 +8,35 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-SHOTS = os.environ.get("KOMETA_SHOTS")  # dir for SVG screenshots (optional)
+SHOTS = os.environ.get("COMET_SHOTS")  # dir for SVG screenshots (optional)
 
 
 def test_full_flow():
-    home = tempfile.mkdtemp(prefix="kometa-home-")
-    os.environ["KOMETA_HOME"] = home
+    home = tempfile.mkdtemp(prefix="comet-home-")
+    os.environ["COMET_HOME"] = home
     import fake_server
-    from kometa.app import FilesScreen, KometaApp, ServersScreen, SpeedScreen
-    from kometa.config import Server, Store
+    from comet.app import FilesScreen, CometApp, ServersScreen, SpeedScreen
+    from comet.config import Server, Store
 
     root, _ = fake_server.start(2299)
     (Path(root) / "logs").mkdir()
     (Path(root) / "logs" / "app.log").write_text("hello from server\n" * 1000)
     (Path(root) / "README.txt").write_text("remote file")
 
-    work = Path(tempfile.mkdtemp(prefix="kometa-local-"))
-    (work / "projekt").mkdir()
+    work = Path(tempfile.mkdtemp(prefix="comet-local-"))
+    (work / "project").mkdir()
     (work / "backup.tar").write_bytes(os.urandom(12 * 1024 * 1024))
-    (work / "notatki.md").write_text("# notatki\n")
+    (work / "notes.md").write_text("# notes\n")
     os.chdir(work)
 
     store = Store()
-    store.upsert(Server(name="demo-local", host="127.0.0.1", port=2299, user="kometa", group="test",
-                        note="lokalny serwer testowy"))
-    store.upsert(Server(name="produkcja-web", host="10.255.255.1", port=22, user="deploy", group="klienci"))
-    store.upsert(Server(name="nas-domowy", host="127.0.0.1", port=1, user="admin", group="prywatne"))
+    store.upsert(Server(name="demo-local", host="127.0.0.1", port=2299, user="comet", group="test",
+                        note="local test server"))
+    store.upsert(Server(name="prod-web", host="10.255.255.1", port=22, user="deploy", group="clients"))
+    store.upsert(Server(name="home-nas", host="127.0.0.1", port=1, user="admin", group="personal"))
 
     async def run():
-        app = KometaApp(store)
+        app = CometApp(store)
         async with app.run_test(size=(140, 40)) as pilot:
             await pilot.pause(2.5)
             assert isinstance(app.screen, ServersScreen)
@@ -59,7 +59,7 @@ def test_full_flow():
                 if app.screen.__class__.__name__ == "PromptModal":
                     break
             assert app.screen.__class__.__name__ == "PromptModal"
-            await pilot.press(*"kometa", "enter")
+            await pilot.press(*"comet", "enter")
             for _ in range(50):
                 await pilot.pause(0.1)
                 if isinstance(app.screen, FilesScreen):
@@ -74,7 +74,7 @@ def test_full_flow():
                      for i in range(fs.local.table.row_count)]
             fs.local.table.move_cursor(row=names.index("backup.tar"))
             await pilot.press("space")
-            fs.local.table.move_cursor(row=names.index("notatki.md"))
+            fs.local.table.move_cursor(row=names.index("notes.md"))
             await pilot.press("space", "c")
             await pilot.pause(0.6)
             if SHOTS:
@@ -85,7 +85,7 @@ def test_full_flow():
                     break
             await pilot.pause(0.5)
             assert (Path(root) / "backup.tar").stat().st_size == 12 * 1024 * 1024
-            assert (Path(root) / "notatki.md").exists()
+            assert (Path(root) / "notes.md").exists()
 
             # download logs/ dir
             await pilot.press("tab")
@@ -105,9 +105,9 @@ def test_full_flow():
             # mkdir on remote
             await pilot.press("m")
             await pilot.pause(0.2)
-            await pilot.press(*"nowy", "enter")
+            await pilot.press(*"newdir", "enter")
             await pilot.pause(0.5)
-            assert (Path(root) / "nowy").is_dir()
+            assert (Path(root) / "newdir").is_dir()
 
             await pilot.press("escape")
             await pilot.pause(0.3)
@@ -119,7 +119,7 @@ def test_full_flow():
                 await pilot.pause(0.1)
                 if app.screen.__class__.__name__ == "PromptModal":
                     break
-            await pilot.press(*"kometa", "enter")
+            await pilot.press(*"comet", "enter")
             for _ in range(50):
                 await pilot.pause(0.1)
                 if isinstance(app.screen, SpeedScreen):
