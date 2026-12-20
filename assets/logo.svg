@@ -1,71 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>kret</title>
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="72%" r="55%">
-      <stop offset="0" stop-color="#7cffb2" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#7cffb2" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="above">
-      <rect x="0" y="0" width="512" height="372"/>
-      <ellipse cx="256" cy="372" rx="150" ry="36"/>
-    </clipPath>
-  </defs>
-
-  <!-- tile -->
   <rect width="512" height="512" rx="112" fill="#0e1116"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-
-  <!-- prompt >_ -->
-  <polyline points="88,104 128,134 88,164" fill="none" stroke="#7cffb2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="146" y="152" width="50" height="14" rx="5" fill="#7cffb2"/>
-
-  <!-- tunnel (back rim) -->
-  <ellipse cx="256" cy="372" rx="150" ry="36" fill="#05080a"/>
-
-  <path d="M106 372 A150 36 0 0 1 406 372" fill="none" stroke="#7cffb2" stroke-width="3" stroke-opacity="0.35"/>
-  <!-- mole -->
-  <g clip-path="url(#above)">
-    <ellipse cx="190" cy="222" rx="20" ry="16" fill="#b38a63"/>
-    <ellipse cx="322" cy="222" rx="20" ry="16" fill="#b38a63"/>
-    <path d="M150 400 C150 300 190 196 256 196 C322 196 362 300 362 400 Z" fill="#d9b48f"/>
-    <!-- cursor eyes -->
-    <rect x="207" y="262" width="16" height="26" rx="3" fill="#7cffb2"/>
-    <rect x="289" y="262" width="16" height="26" rx="3" fill="#7cffb2"/>
-    <!-- snout -->
-    <ellipse cx="256" cy="326" rx="44" ry="32" fill="#efd3b3"/>
-    <ellipse cx="256" cy="312" rx="19" ry="13" fill="#ff8fab"/>
-    <path d="M240 340 Q256 350 272 340" fill="none" stroke="#b38a63" stroke-width="5" stroke-linecap="round"/>
-  </g>
-
-  <!-- ground + front rim -->
-  <path d="M106 372 A150 36 0 0 0 406 372" fill="none" stroke="#7cffb2" stroke-width="8" stroke-linecap="round"/>
-
-  <!-- paws on the rim -->
-  <g fill="#efd3b3">
-    <ellipse cx="188" cy="372" rx="32" ry="16"/>
-    <ellipse cx="324" cy="372" rx="32" ry="16"/>
-  </g>
-  <g stroke="#b38a63" stroke-width="4" stroke-linecap="round">
-    <line x1="172" y1="378" x2="168" y2="390"/>
-    <line x1="188" y1="381" x2="188" y2="394"/>
-    <line x1="204" y1="378" x2="208" y2="390"/>
-    <line x1="308" y1="378" x2="304" y2="390"/>
-    <line x1="324" y1="381" x2="324" y2="394"/>
-    <line x1="340" y1="378" x2="344" y2="390"/>
-  </g>
-
-  <!-- dirt -->
-  <g fill="#d9b48f" opacity="0.8">
-    <circle cx="96" cy="356" r="7"/>
-    <circle cx="74" cy="384" r="5"/>
-    <circle cx="420" cy="350" r="8"/>
-    <circle cx="446" cy="382" r="5"/>
-    <circle cx="404" cy="420" r="4"/>
-  </g>
-
-  <!-- speed ticks -->
-  <g stroke="#7cffb2" stroke-width="8" stroke-linecap="round" opacity="0.9">
-    <line x1="150" y1="440" x2="230" y2="440"/>
-    <line x1="252" y1="440" x2="362" y2="440"/>
-  </g>
+  <g transform="translate(0 -40)">
+  <!-- mole: one arch -->
+  <path d="M136 376 V296 A120 120 0 0 1 376 296 V376 Z" fill="#d9b48f"/>
+  <!-- cursor eyes -->
+  <rect x="200" y="250" width="22" height="40" rx="4" fill="#7cffb2"/>
+  <rect x="290" y="250" width="22" height="40" rx="4" fill="#7cffb2"/>
+  <!-- nose -->
+  <circle cx="256" cy="326" r="20" fill="#ff8fab"/>
+  <!-- ground / tunnel line -->
+  <rect x="96" y="372" width="320" height="16" rx="8" fill="#7cffb2"/>
+</g>
 </svg>
